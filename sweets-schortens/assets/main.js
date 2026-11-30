@@ -24,7 +24,7 @@ const mitte = new IntersectionObserver((eintraege) => {
 document.querySelectorAll("[data-bild]").forEach((el) => mitte.observe(el));
 document.querySelectorAll("details[data-bild]").forEach((d) => d.addEventListener("toggle", () => d.open && zeige(d.dataset.bild)));
 
-// Bestellzettel
+// Bestellzettel: schreibt eine normale Nachricht, kopiert sie und öffnet den Instagram-Chat (echter Link-Klick, damit sich auf dem Handy die App öffnet)
 const zettel = document.getElementById("zettel");
 if (zettel) {
   const felder = [...zettel.querySelectorAll("input[data-preis]")];
@@ -33,25 +33,47 @@ if (zettel) {
   const wunsch = zettel.querySelector("#z-wunsch");
   const summe = zettel.querySelector("#z-summe");
   const hinweis = zettel.querySelector("#z-hinweis");
-  const ig = zettel.querySelector("#z-ig");
+  const senden = zettel.querySelector("#z-senden");
   const vorschau = document.getElementById("z-text");
+  const nurKopieren = document.getElementById("z-kopieren");
   const euro = (n) => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
   const frueh = new Date(); frueh.setDate(frueh.getDate() + 2);
   tag.min = frueh.toISOString().slice(0, 10);
 
   const posten = () => felder.filter((i) => +i.value > 0);
+  const betrag = () => felder.reduce((s, i) => s + (+i.value || 0) * +i.dataset.preis, 0);
   const text = () => {
-    const zeilen = posten().map((i) => `– ${i.value} × ${i.dataset.name}`);
-    let t = "Hallo Sweets Schortens! Ich möchte gern bestellen:\n" + (zeilen.join("\n") || (wunsch.value.trim() ? "" : "…"));
-    if (wunsch.value.trim()) t += (zeilen.length ? "\n" : "") + "Mein Wunsch: " + wunsch.value.trim();
-    if (tag.value) t += "\nAbholung: " + new Date(tag.value + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
-    if (name.value.trim()) t += "\nName: " + name.value.trim();
-    return t + "\nDanke!";
+    const liste = posten().map((i) => `${+i.value} ${+i.value === 1 ? i.dataset.eins : i.dataset.mehr}`);
+    const w = wunsch.value.trim();
+    const t = ["Hallo ihr Lieben,"];
+    if (liste.length) {
+      t.push("ich würde gern bei euch bestellen:", ...liste, `Zusammen wären das ${euro(betrag())}.`);
+      if (w) t.push(`Außerdem hätte ich noch einen Wunsch: ${w}`);
+    } else {
+      t.push(w ? `ich hätte einen Wunsch: ${w}` : "ich würde gern bei euch bestellen: …");
+    }
+    t.push(tag.value
+      ? "Abholen würde ich gern am " + new Date(tag.value + "T12:00").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + "."
+      : "Wann könnte ich abholen?");
+    t.push("", "Vielen Dank und liebe Grüße" + (name.value.trim() ? "\n" + name.value.trim() : ""));
+    return t.join("\n");
   };
-  const neu = () => {
-    summe.value = euro(felder.reduce((s, i) => s + (+i.value || 0) * +i.dataset.preis, 0));
-    vorschau.textContent = text();
+  const neu = () => { summe.value = euro(betrag()); vorschau.textContent = text(); };
+
+  // Kopieren: execCommand antwortet sofort (zählt noch als Klick), die Zwischenablage-API läuft als zweiter Weg mit
+  const kopiere = (t) => {
+    const f = document.createElement("textarea");
+    f.value = t; f.setAttribute("readonly", ""); f.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.append(f); f.select(); f.setSelectionRange(0, t.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    f.remove();
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(t).then(() => true, () => ok);
+    }
+    return Promise.resolve(ok);
   };
+  const melde = (satz, fehler = false) => { hinweis.textContent = satz; hinweis.classList.toggle("fehler", fehler); };
 
   zettel.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-schritt]");
@@ -63,17 +85,20 @@ if (zettel) {
     neu();
   });
   zettel.addEventListener("input", neu);
-  zettel.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    if (!posten().length && !wunsch.value.trim()) { hinweis.textContent = "Wählt zuerst aus, was ihr möchtet, oder schreibt euren Wunsch."; return; }
-    try {
-      await navigator.clipboard.writeText(text());
-      hinweis.textContent = "Nachricht kopiert. Jetzt Instagram öffnen, einfügen und senden.";
-    } catch {
-      hinweis.textContent = "Kopieren ging nicht. Markiert den Text unter dem Zettel und kopiert ihn.";
+  zettel.addEventListener("submit", (ev) => ev.preventDefault());
+  senden.addEventListener("click", (ev) => {
+    if (!posten().length && !wunsch.value.trim()) {
+      ev.preventDefault();
+      melde("Wählt zuerst aus, was ihr möchtet, oder schreibt euren Wunsch.", true);
+      return;
     }
-    ig.hidden = false;
-    ig.focus();
+    melde("Nachricht wird kopiert …");
+    kopiere(text()).then((ok) => melde(ok
+      ? "Kopiert. Im Instagram-Chat ins Textfeld tippen, einfügen und senden."
+      : "Instagram ist offen. Kopiert die Nachricht aus der Vorschau und fügt sie im Chat ein.", !ok));
+  });
+  nurKopieren?.addEventListener("click", () => {
+    kopiere(text()).then((ok) => { nurKopieren.textContent = ok ? "Kopiert" : "Bitte markieren"; setTimeout(() => (nurKopieren.textContent = "Kopieren"), 2400); });
   });
   neu();
 }

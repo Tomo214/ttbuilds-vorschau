@@ -1,5 +1,9 @@
-/* Sweets Schortens – Demo. Richtung „split stage“: festes Foto links, Lesespalte rechts.
+/* Sweets Schortens – Demo. Richtung „split stage“: oben festes Foto links + Lesespalte rechts, darunter Abschnitte in voller Breite.
    Farben nach Wunsch des Betriebs: Creme (Grund), Rosa (Felder), Bordeaux (Akzent, Bestellzettel) – wie ihr Instagram-Profil. */
+/* Schriften selbst gehostet (Fontshare, ITF Free Font License) – keine Verbindung zu fremden Servern */
+@font-face { font-family: "Gambarino"; src: url("fonts/gambarino-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "General Sans"; src: url("fonts/general-sans-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 :root {
   --grund: #FAF3EA;
   --feld: #F4DCD9;
@@ -31,21 +35,24 @@ p { margin: 0; }
 .sprung { position: absolute; left: 16px; top: -60px; z-index: 50; background: var(--tinte); color: var(--papier); padding: 10px 14px; }
 .sprung:focus { top: 16px; }
 
-/* Bühne: festes Foto + Lesespalte */
+/* Bühne: festes Foto + Lesespalte; die Leiste liegt über der rechten Spalte */
 .buehne { display: grid; grid-template-columns: 45fr 55fr; }
 .foto-halb { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--feld); }
 .foto-halb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s var(--sanft); }
 .foto-halb img.an { opacity: 1; }
 .foto-halb img[data-name="kokos"] { object-position: 30% 50%; }
-.spalte { padding: 0 var(--rand) 160px; min-width: 0; }
+.spalte { padding: 96px var(--rand) 120px; min-width: 0; }
+.kurz .foto-halb { position: relative; height: auto; }
+.kurz .spalte { min-height: 76svh; display: flex; flex-direction: column; justify-content: center; padding-bottom: 64px; }
+.kurz .start.klein { padding: 24px 0 0; }
 .nur-handy { display: none; }
 
 /* Leiste */
-.leiste { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 0; }
+.leiste { position: absolute; top: 0; left: 45%; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px var(--rand); }
 .marke { display: block; line-height: 0; transition: transform 0.2s var(--sanft); }
 .marke:hover { transform: rotate(-2deg); }
 .marke-bild { width: 150px; height: auto; }
-.spalte:has(.hero-logo) .marke { visibility: hidden; } /* Startseite: großes Logo steht direkt darunter */
+body:has(.hero-logo) .marke { visibility: hidden; } /* Startseite: großes Logo steht direkt darunter */
 .nav { display: flex; align-items: center; gap: 24px; }
 .nav a { white-space: nowrap; }
 .nav a:not(.knopf) { text-decoration: none; font-weight: 500; transition: color 0.2s; }
@@ -73,7 +80,7 @@ p { margin: 0; }
 .start.klein h1 { max-width: 12ch; }
 
 /* Vorstellung */
-.brief { max-width: 36rem; padding: 40px 0 180px; }
+.brief { max-width: 36rem; padding: 40px 0 0; }
 .brief h2 { font-size: var(--s-kopf); }
 .brief-lead { margin-top: 20px; font-size: var(--s-lead); line-height: 1.3; color: var(--akzent); }
 .brief-lead + p { margin-top: 32px; }
@@ -81,29 +88,36 @@ p { margin: 0; }
 .brief .gruss { font: 400 var(--s-lead)/1.1 var(--f-anzeige); margin-top: 40px; }
 .herz { display: inline-block; width: 0.8em; height: 0.75em; margin-left: 0.15em; fill: var(--akzent); vertical-align: -0.02em; }
 
-/* Sortiment: Riesenwort + Karten mit Bild */
-.sortiment { container-type: inline-size; max-width: 640px; padding-bottom: 160px; }
-.riesen { font-size: 25cqw; line-height: 0.8; letter-spacing: -0.035em; margin-bottom: 24px; }
-.produkte { display: grid; gap: 8px; }
-.produkt { display: grid; grid-template-columns: 9.5rem 1fr; gap: 24px; align-items: start; padding: 16px; background: var(--feld); }
-.produkt-bild { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.kachel { display: grid; place-items: center; background: var(--akzent); color: var(--papier); font: 400 var(--s-lead)/1 var(--f-anzeige); }
-.produkt-text { padding-top: 6px; }
-.produkt-text h2, .produkt-text h3 { font-size: var(--s-lead); line-height: 1.05; }
-.produkt-text p { margin-top: 8px; max-width: 44ch; }
-.produkt ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.produkt li { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
-.produkt li span:last-child { font-weight: 500; white-space: nowrap; }
-.produkt .textlink { display: inline-block; margin-top: 16px; }
-.notiz { margin-top: 20px; max-width: 60ch; font-size: var(--s-klein); color: var(--leise); }
-.weiter { padding-bottom: 40px; }
+/* Abschnitte in voller Breite, Inhalt höchstens 1280px */
+.leckereien, .galerie, .wuensche, .gut, .wege, .weiter { padding-inline: max(var(--rand), calc((100% - 1280px) / 2)); }
+.teil-kopf { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-bottom: 48px; }
+.teil-kopf h2 { font-size: var(--s-kopf); }
 
-/* Bestellzettel */
-.zettel-teil { background: var(--bordeaux); color: var(--papier); margin: 0 calc(var(--rand) * -1); padding: 120px var(--rand) 140px; }
-.zettel-kopf { max-width: 560px; }
-.zettel-kopf h2 { font-size: var(--s-kopf); }
-.zettel-kopf p { margin-top: 24px; max-width: 42ch; }
-.zettel { max-width: 480px; margin-top: 56px; background: var(--papier); color: var(--tinte); padding: 32px 28px 48px; font-variant-numeric: tabular-nums; }
+/* Leckereien: große Fotos, ein Preisschild für alles */
+.leckereien { padding-top: 140px; padding-bottom: 120px; }
+.preisschild { display: grid; place-content: center; text-align: center; width: 9.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--akzent); color: var(--papier); font: 400 2.25rem/1 var(--f-anzeige); transform: rotate(-8deg); transition: transform 0.4s var(--sanft); }
+.preisschild:hover { transform: rotate(0deg) scale(1.04); }
+.preisschild small { display: block; margin-bottom: 8px; font-size: 1.0625rem; }
+.produkte { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
+.produkt-bild { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 20px; }
+.produkt h2, .produkt h3 { font-size: var(--s-lead); line-height: 1.05; }
+.produkt p { margin-top: 8px; max-width: 34ch; }
+.anfrage { display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px; background: var(--feld); }
+.anfrage .textlink { margin-top: auto; padding-top: 24px; }
+.notiz { margin-top: 40px; font-size: var(--s-klein); color: var(--leise); }
+.weiter { padding-bottom: 140px; }
+
+/* Bestellen: links der Ablauf und die Vorschau, rechts der Zettel */
+.bestellen-teil { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); grid-template-areas: "info zettel" "blase zettel"; align-items: start; gap: 56px clamp(48px, 7vw, 120px); padding: 120px max(var(--rand), calc((100% - 1280px) / 2)) 140px; background: var(--bordeaux); color: var(--papier); }
+.bestellen-info { grid-area: info; }
+.bestellen-info h2 { font-size: var(--s-kopf); }
+.bestellen-lead { margin-top: 20px; font-size: var(--s-lead); line-height: 1.35; max-width: 30ch; }
+.ablauf { list-style: none; margin: 48px 0 0; padding: 0; display: grid; gap: 28px; max-width: 34rem; }
+.ablauf li { display: flex; gap: 20px; align-items: flex-start; }
+.nr { min-width: 1.1ch; font: 400 var(--s-kopf)/0.8 var(--f-anzeige); color: var(--feld); }
+.ablauf strong { font-weight: 500; font-size: var(--s-lead); }
+.ablauf p { margin-top: 4px; max-width: 40ch; color: #F3DDE0; }
+.zettel { grid-area: zettel; background: var(--papier); color: var(--tinte); padding: 32px 28px 48px; font-variant-numeric: tabular-nums; }
 .zettel-titel { font: 400 var(--s-lead)/1.05 var(--f-anzeige); margin-bottom: 20px; }
 .zeile { display: flex; align-items: center; gap: 10px; min-height: 60px; }
 .zeile .was { display: flex; flex-direction: column; font-weight: 500; }
@@ -123,41 +137,47 @@ p { margin: 0; }
 .zeile > textarea { width: 100%; height: auto; min-height: 76px; padding: 10px 12px; line-height: 1.4; resize: vertical; }
 .zeile.summe { margin-top: 8px; font-weight: 500; }
 .zeile.summe output { font-weight: 500; font-size: var(--s-lead); }
-.zettel-senden { display: block; width: 100%; margin-top: 20px; min-height: 52px; border: 0; background: var(--tinte); color: var(--papier); font: 500 var(--s-text)/1 var(--f-text); cursor: pointer; transition: background 0.2s, transform 0.15s var(--sanft); }
-.zettel-senden:hover { background: var(--akzent); }
+.zettel-senden { display: flex; align-items: center; justify-content: center; width: 100%; margin-top: 20px; min-height: 56px; padding: 0 16px; background: var(--akzent); color: var(--papier); font: 500 var(--s-text)/1.2 var(--f-text); text-align: center; text-decoration: none; transition: background 0.2s, transform 0.15s var(--sanft); }
+.zettel-senden:hover { background: var(--tinte); }
 .zettel-senden:active { transform: scale(0.98); }
 .zettel-hinweis { margin-top: 14px; font-size: var(--s-klein); color: var(--leise); }
-.zettel-ig { width: 100%; margin-top: 12px; }
-.zettel-ig[hidden] { display: none; }
-.nachricht { max-width: 480px; margin-top: 40px; }
-.nachricht-kopf { font-weight: 500; margin-bottom: 8px; }
-#z-text { white-space: pre-line; color: #F3DDE0; }
+.zettel-hinweis.fehler { color: var(--akzent); font-weight: 500; }
+.blase-teil { grid-area: blase; max-width: 30rem; }
+.blase-kopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; font-weight: 500; }
+.kopieren { min-height: 40px; padding: 0 14px; border: 0; background: rgba(255, 252, 247, 0.14); color: var(--papier); font: 500 var(--s-klein)/1 var(--f-text); cursor: pointer; transition: background 0.2s, transform 0.15s var(--sanft); }
+.kopieren:hover { background: rgba(255, 252, 247, 0.26); }
+.kopieren:active { transform: scale(0.96); }
+.blase { white-space: pre-line; padding: 18px 22px; background: var(--papier); color: var(--tinte); border-radius: 22px 22px 22px 6px; line-height: 1.45; }
 
 /* Eigene Wünsche (Unterseite Bestellen) */
-.wuensche { padding: 160px 0 0; max-width: 640px; }
+.wuensche { padding-top: 140px; }
 .wuensche h2 { font-size: var(--s-kopf); }
-.wuensche-lead { margin-top: 24px; max-width: 34ch; font-size: var(--s-lead); line-height: 1.35; }
-.schritte { list-style: none; margin: 48px 0 40px; padding: 0; display: grid; gap: 8px; }
-.schritte li { display: flex; gap: 22px; align-items: flex-start; padding: 24px; background: var(--feld); }
-.nr { min-width: 1.2ch; font: 400 var(--s-kopf)/0.8 var(--f-anzeige); color: var(--akzent); }
-.schritte p { margin-top: 4px; max-width: 40ch; }
+.wuensche-lead { margin: 24px 0 36px; max-width: 46ch; font-size: var(--s-lead); line-height: 1.35; }
 
-/* Gut zu wissen (Unterseite Bestellen) */
-.gut { padding: 160px 0 40px; max-width: 640px; }
+/* Gut zu wissen (Bestellen, Kontakt) */
+.gut { padding-top: 140px; padding-bottom: 140px; }
 .gut h2 { font-size: var(--s-kopf); }
-.gut dl { margin: 40px 0 0; display: grid; gap: 32px; }
+.gut dl { margin: 40px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 64px; max-width: 960px; }
 .gut dt { font-weight: 500; }
 .gut dd { margin: 4px 0 0; max-width: 46ch; }
 
 /* Kontaktwege (Unterseite Kontakt) */
-.wege { display: grid; gap: 8px; max-width: 640px; }
+.wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 24px; }
 .wege + .gut { padding-top: 120px; }
-.weg { padding: 32px 28px; background: var(--feld); }
+.weg { display: flex; flex-direction: column; align-items: flex-start; padding: 32px 28px; background: var(--feld); }
 .weg h2 { font-size: var(--s-lead); line-height: 1.05; }
-.weg p { margin: 10px 0 22px; max-width: 44ch; }
+.weg p { margin: 10px 0 24px; max-width: 44ch; }
+.weg .knopf, .weg .textlink { margin-top: auto; }
 .weg:first-child { background: var(--bordeaux); color: var(--papier); }
 .weg:first-child .knopf.voll { background: var(--papier); color: var(--akzent); }
 .weg:first-child .knopf.voll:hover { background: var(--feld); color: var(--tinte); }
+
+/* Galerie: Fotos aus ihren Beiträgen */
+.galerie { padding-top: 120px; padding-bottom: 140px; }
+.gut + .galerie { padding-top: 0; }
+.bilder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.bilder img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.bilder img:first-child { grid-column: span 2; grid-row: span 2; height: 100%; aspect-ratio: auto; }
 
 /* Abholung: Foto vollflächig mit Karte */
 .abholung { position: relative; min-height: 100svh; overflow: hidden; }
@@ -171,17 +191,16 @@ p { margin: 0; }
 .zeiten dd { margin: 0; font-weight: 500; text-align: right; }
 .karte .knopf { display: flex; margin: 0 -32px; min-height: 56px; }
 
-/* Fuß: Foto halb, Menü halb */
-.fuss { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; background: var(--feld); }
-.fuss-bild { overflow: hidden; }
-.fuss-bild img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 70%; transform: scale(1.35); transform-origin: 40% 70%; }
-.fuss-feld { padding: 72px var(--rand) 40px; display: flex; flex-direction: column; }
-.fuss-logo { width: 220px; height: auto; }
-.fuss-menue { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-top: 56px; }
-.fuss-menue a { font: 400 var(--s-kopf)/1 var(--f-anzeige); text-decoration: none; transition: transform 0.3s var(--sanft), color 0.2s; }
-.fuss-menue:hover a { color: var(--leise); }
-.fuss-menue a:hover { color: var(--akzent); transform: translateX(12px); }
-.fuss-bloecke { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; }
+/* Fuß: Foto links, Menü und Angaben rechts */
+.fuss { display: grid; grid-template-columns: 45fr 55fr; background: var(--feld); }
+.fuss-bild { position: relative; overflow: hidden; min-height: 380px; }
+.fuss-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 70%; transform: scale(1.35); transform-origin: 40% 70%; }
+.fuss-feld { padding: 64px var(--rand) 40px; display: flex; flex-direction: column; }
+.fuss-logo { width: 200px; height: auto; }
+.fuss-menue { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 40px; }
+.fuss-menue a { font: 400 var(--s-lead)/1.2 var(--f-anzeige); text-decoration: none; transition: color 0.2s, transform 0.2s var(--sanft); }
+.fuss-menue a:hover { color: var(--akzent); transform: translateY(-2px); }
+.fuss-bloecke { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 48px; }
 .fuss-recht { margin-top: auto; padding-top: 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: var(--s-klein); }
 .fuss-recht nav { display: flex; gap: 20px; }
 .credits { max-width: 60ch; margin-top: 14px; font-size: var(--s-klein); color: var(--leise); }
@@ -216,13 +235,21 @@ p { margin: 0; }
   .nav .knopf { margin-top: 8px; }
 }
 
+/* Schmale Desktops: Leckereien und Galerie in zwei Spalten */
+@media (max-width: 1179px) {
+  .produkte { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bestellen-teil { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
+}
+
 /* Handy */
 @media (max-width: 899px) {
   .buehne { display: block; }
   .foto-halb { display: none; }
   .nur-handy { display: block; }
-  .spalte { padding: 0 20px 96px; }
-  .leiste { padding: 16px 0; }
+  .leiste { position: relative; left: auto; padding: 16px 20px; }
+  .spalte { padding: 0 20px 72px; }
+  .kurz .spalte { min-height: 0; padding-bottom: 16px; }
+  .kurz .start.klein { padding: 32px 0 0; }
   .marke-bild { width: 128px; }
   .start { min-height: 0; padding: 32px 0 96px; }
   .start h1 { font-size: clamp(3rem, 14vw, 4.5rem); }
@@ -232,13 +259,15 @@ p { margin: 0; }
   .hero-handy { margin: 48px -20px 0; width: calc(100% + 40px); max-width: none; aspect-ratio: 4 / 3; object-fit: cover; }
   .brief-bild { margin: 40px -20px 0; width: calc(100% + 40px); max-width: none; aspect-ratio: 4 / 3; object-fit: cover; }
   .js .hero-handy { animation: verschluss 1.1s var(--sanft) both; }
-  .brief { padding: 24px 0 120px; }
-  .sortiment { padding-bottom: 112px; }
-  .produkt { grid-template-columns: 1fr; gap: 16px; padding: 0 0 22px; }
-  .produkt-bild { aspect-ratio: 4 / 3; }
-  .kachel { aspect-ratio: 16 / 7; }
-  .produkt-text { padding: 0 18px; }
-  .zettel-teil { margin: 0 -20px; padding: 88px 20px 104px; }
+  .brief { padding: 24px 0 0; }
+  .spalte:has(.brief) { padding-bottom: 0; }
+  .teil-kopf { margin-bottom: 32px; }
+  .leckereien { padding-top: 96px; padding-bottom: 88px; }
+  .preisschild { width: 7.5rem; font-size: 1.75rem; }
+  .produkte { gap: 28px 12px; }
+  .produkt-bild { margin-bottom: 12px; }
+  .anfrage { padding: 22px 16px; }
+  .bestellen-teil { grid-template-columns: minmax(0, 1fr); grid-template-areas: "info" "zettel" "blase"; gap: 40px; padding: 88px 20px 96px; }
   .zettel { padding: 28px 18px 44px; }
   .zeile { gap: 12px; padding: 6px 0; }
   .zeile .was { flex: 1; min-width: 0; }
@@ -246,19 +275,23 @@ p { margin: 0; }
   .zeile.eingabe { flex-wrap: wrap; gap: 6px; }
   .zeile.eingabe .was { flex-basis: 100%; }
   .zeile > input { width: 100%; }
-  .wuensche { padding-top: 112px; }
-  .schritte li { padding: 20px 18px; gap: 16px; }
+  .galerie { padding-top: 88px; padding-bottom: 96px; }
+  .bilder { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wuensche, .gut { padding-top: 96px; }
+  .gut { padding-bottom: 96px; }
+  .gut dl { grid-template-columns: 1fr; gap: 24px; }
+  .wege { grid-template-columns: 1fr; gap: 8px; }
+  .weg { padding: 26px 20px; }
+  .weiter { padding-bottom: 96px; }
   .abholung { min-height: 0; overflow: visible; padding-bottom: 32px; }
   .abholung > img { position: relative; height: 70svh; }
   .karte { position: relative; top: auto; right: auto; width: auto; margin: -80px 16px 0; }
-  .weg { padding: 26px 20px; }
-  .fuss { grid-template-columns: 1fr; min-height: 0; }
-  .fuss-bild { height: 50svh; }
+  .fuss { grid-template-columns: 1fr; }
+  .fuss-bild { height: 44svh; min-height: 0; }
   .fuss-feld { padding: 40px 20px 32px; }
-  .fuss-logo { width: 180px; }
-  .fuss-menue { margin-top: 32px; }
-  .fuss-menue a { font-size: clamp(2rem, 9vw, 2.75rem); }
-  .fuss-bloecke { grid-template-columns: 1fr; margin-top: 40px; }
+  .fuss-logo { width: 170px; }
+  .fuss-menue { margin-top: 28px; }
+  .fuss-bloecke { grid-template-columns: 1fr; margin-top: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
